@@ -1,0 +1,16 @@
+{
+  "name": "doitpay-landing",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "test": "node --test lib/*.test.js"
+  },
+  "dependencies": {
+    "gsap": "^3.15.1",
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}
