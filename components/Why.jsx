@@ -1,87 +1,84 @@
-'use client';
+import { FREE_QUOTA } from '@/lib/savings';
 
-import { useEffect, useRef } from 'react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Sticker, Doodle } from '@/components/Stickers';
-
-const CARDS = [
-  { tone: 'blue', sticker: 'burst', title: 'kuota transfer gratis', items: ['Ke 100+ bank dan e-wallet', 'Kuota baru tiap bulan', 'Tanpa biaya admin selama kuota ada'] },
-  { tone: 'lime', sticker: 'coin', title: 'biaya & status jelas', items: ['Biaya tampil sebelum kirim', 'Status transaksi secara langsung', 'Riwayat transaksi di aplikasi'] },
-  { tone: 'violet', sticker: 'qr', title: 'terima lewat QRIS', items: ['Dari bank dan e-wallet yang mendukung QRIS', 'Masuk ke saldo Doitpay'] },
-  { tone: 'lilac', sticker: 'phone', title: 'top-up saldo', items: ['Isi saldo lewat metode pembayaran yang tersedia di aplikasi'] },
-  { tone: 'coral', sticker: 'heart', title: 'pribadi & usaha', items: ['Kirim ke keluarga dan teman', 'Bayar supplier', 'Terima bayaran dari klien'] },
-];
-const TILT = [4, -5, 5, -8, 5];
+// Potongan kecil tampilan aplikasi untuk tiap fitur. Angka adalah contoh.
+const used = Math.round(FREE_QUOTA * 0.3);
 
 export default function Why() {
-  const root = useRef(null);
-
-  useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
-    const mm = gsap.matchMedia(root);
-
-    mm.add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.from('.why .underline path', {
-        strokeDashoffset: 1, duration: 1.1, stagger: 0.25, ease: 'power3.out',
-        scrollTrigger: { trigger: '.why h2', start: 'top 75%' },
-      });
-    });
-
-    // Desktop: kartu menyebar saat disorot, kartu yang disorot membesar (pegas elastis).
-    mm.add('(min-width: 1024px) and (hover: hover) and (prefers-reduced-motion: no-preference)', () => {
-      const cards = gsap.utils.toArray('.why-card', root.current);
-      const spread = (active) => cards.forEach((c, i) => {
-        const d = active === null ? 0 : i - active;
-        gsap.to(c, {
-          x: d === 0 ? 0 : Math.sign(d) * (130 - Math.min(Math.abs(d), 3) * 25),
-          rotate: active === i ? 0 : TILT[i], scale: active === i ? 1.08 : 1,
-          duration: 1.1, ease: 'elastic.out(1, 0.5)', overwrite: true,
-        });
-      });
-      const handlers = cards.map((c, i) => {
-        const on = () => spread(i);
-        c.addEventListener('pointerenter', on);
-        c.addEventListener('focusin', on);
-        return on;
-      });
-      const deck = root.current.querySelector('.why-deck');
-      const off = () => spread(null);
-      deck.addEventListener('pointerleave', off);
-      deck.addEventListener('focusout', off);
-
-      gsap.from(cards, {
-        y: 160, rotate: (i) => TILT[i] * 3, autoAlpha: 0, stagger: 0.08, duration: 1.2, ease: 'elastic.out(1, 0.6)',
-        scrollTrigger: { trigger: deck, start: 'top 80%' },
-      });
-      return () => {
-        cards.forEach((c, i) => { c.removeEventListener('pointerenter', handlers[i]); c.removeEventListener('focusin', handlers[i]); });
-        deck.removeEventListener('pointerleave', off);
-        deck.removeEventListener('focusout', off);
-      };
-    });
-
-    return () => mm.revert();
-  }, []);
-
   return (
-    <section className="why" id="kenapa" ref={root} aria-labelledby="why-title">
-      <div className="why-head">
-        <h2 id="why-title">kenapa pakai <em>doitpay?</em></h2>
-        <Doodle name="underline" className="underline draw" />
+    <section className="why grid-bg" id="kenapa" aria-labelledby="why-title">
+      <div className="split-head" data-reveal>
+        <div>
+          <p className="pill">Kenapa Doitpay</p>
+          <h2 id="why-title">Satu aplikasi untuk kirim dan terima uang</h2>
+        </div>
+        <p>Transfer antar bank, terima pembayaran QRIS, dan isi saldo dari satu tempat. Semua biaya terlihat sebelum kamu konfirmasi.</p>
       </div>
-      <ul className="why-deck">
-        {CARDS.map((card, i) => (
-          <li key={card.title} className={`why-card tone-${card.tone}`} style={{ '--i': i, '--tilt': `${TILT[i]}deg` }}>
-            <Sticker name={card.sticker} className="card-sticker" />
-            <h3>{card.title}</h3>
-            <Doodle name="squiggle" className="card-line" />
-            <ul>
-              {card.items.map((item) => <li key={item}>{item}</li>)}
-            </ul>
-          </li>
-        ))}
-      </ul>
+
+      <div className="bento">
+        <article className="cell wide" data-reveal>
+          <div className="cell-text">
+            <h3>Kuota transfer gratis</h3>
+            <p>Kirim ke 100+ bank dan e-wallet tanpa biaya admin selama kuota bulananmu masih ada.</p>
+          </div>
+          <div className="ui ui-quota" aria-hidden="true">
+            <div className="ui-row"><span>Kuota gratis bulan ini</span><b>{FREE_QUOTA - used} tersisa</b></div>
+            <div className="meter"><span style={{ width: `${(used / FREE_QUOTA) * 100}%` }} /></div>
+            <div className="ui-row muted"><span>{used} dari {FREE_QUOTA} terpakai</span><span>Biaya admin Rp0</span></div>
+          </div>
+        </article>
+
+        <article className="cell" data-reveal>
+          <div className="cell-text">
+            <h3>Biaya jelas di depan</h3>
+            <p>Lihat rincian biaya sebelum kamu kirim.</p>
+          </div>
+          <div className="ui ui-receipt" aria-hidden="true">
+            <div className="ui-row"><span>Nominal</span><span>Rp250.000</span></div>
+            <div className="ui-row"><span>Biaya admin</span><span className="good">Rp0</span></div>
+            <div className="ui-row strong"><span>Total</span><span>Rp250.000</span></div>
+          </div>
+        </article>
+
+        <article className="cell" data-reveal>
+          <div className="cell-text">
+            <h3>Status secara langsung</h3>
+            <p>Pantau setiap transaksi sampai selesai.</p>
+          </div>
+          <ol className="ui ui-status" aria-hidden="true">
+            <li className="ok">Diproses</li>
+            <li className="ok">Dikirim ke bank tujuan</li>
+            <li className="ok">Berhasil</li>
+          </ol>
+        </article>
+
+        <article className="cell" data-reveal>
+          <div className="cell-text">
+            <h3>Terima lewat QRIS</h3>
+            <p>Bayaran dari bank dan e-wallet yang mendukung QRIS masuk ke saldo Doitpay.</p>
+          </div>
+          <div className="ui ui-qris" aria-hidden="true">
+            <svg viewBox="0 0 64 64" className="qr">
+              {[[4, 4], [40, 4], [4, 40]].map(([x, y]) => (
+                <g key={`${x}${y}`}><rect x={x} y={y} width="20" height="20" rx="4" /><rect x={x + 6} y={y + 6} width="8" height="8" rx="1.5" className="fill" /></g>
+              ))}
+              {[[30, 6], [30, 18], [42, 30], [54, 42], [30, 30], [42, 54], [54, 54], [6, 30], [18, 30]].map(([x, y]) => <rect key={`${x}-${y}`} x={x} y={y} width="6" height="6" rx="1" className="fill" />)}
+            </svg>
+            <div><span className="muted">Pembayaran masuk</span><b className="good">+Rp75.000</b></div>
+          </div>
+        </article>
+
+        <article className="cell" data-reveal>
+          <div className="cell-text">
+            <h3>Top-up saldo</h3>
+            <p>Isi saldo lewat metode pembayaran yang tersedia di aplikasi.</p>
+          </div>
+          <div className="ui ui-balance" aria-hidden="true">
+            <span className="muted">Saldo Doitpay</span>
+            <b>Rp1.250.000</b>
+            <span className="mini-btn">+ Top-up</span>
+          </div>
+        </article>
+      </div>
     </section>
   );
 }

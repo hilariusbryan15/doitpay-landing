@@ -1,91 +1,58 @@
-'use client';
-
-import { useEffect, useRef } from 'react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { InertiaPlugin } from 'gsap/InertiaPlugin';
-import { Sticker, Doodle } from '@/components/Stickers';
-
 const STEPS = [
-  { tone: 'lime', sticker: 'phone', title: 'daftar akun', text: 'Masukkan nomor HP, verifikasi kode OTP, buat PIN, lalu verifikasi identitas dengan KTP dan foto selfie.' },
-  { tone: 'sky', sticker: 'plane', title: 'kirim uang', text: 'Pilih bank tujuan, isi nomor rekening dan nominal. Cek biayanya, lalu konfirmasi dengan PIN.' },
-  { tone: 'coral', sticker: 'smiley', title: 'selesai', text: 'Pantau status transaksimu di aplikasi. Waktu sampai bisa berbeda tergantung bank tujuan.' },
+  {
+    title: 'Daftar akun',
+    text: 'Masukkan nomor HP, verifikasi kode OTP, buat PIN, lalu verifikasi identitas dengan KTP dan foto selfie.',
+    screen: (
+      <>
+        <p className="ph-title">Masukkan kode OTP</p>
+        <div className="otp">{['4', '8', '2', '9', '', ''].map((d, i) => <span key={i} className={d ? '' : 'empty'}>{d}</span>)}</div>
+        <p className="ph-muted">Dikirim ke 0812••••3456</p>
+      </>
+    ),
+  },
+  {
+    title: 'Kirim uang',
+    text: 'Pilih bank tujuan, isi nomor rekening dan nominal. Cek biayanya, lalu konfirmasi dengan PIN.',
+    screen: (
+      <>
+        <p className="ph-title">Konfirmasi</p>
+        <div className="ph-row"><span>Ke</span><b>BNI ••7890</b></div>
+        <div className="ph-row"><span>Nominal</span><b>Rp100.000</b></div>
+        <div className="ph-row"><span>Biaya</span><b className="good">Rp0</b></div>
+        <div className="pin">{[1, 2, 3, 4, 5, 6].map((i) => <span key={i} className={i < 5 ? 'on' : ''} />)}</div>
+      </>
+    ),
+  },
+  {
+    title: 'Selesai',
+    text: 'Pantau status transaksimu di aplikasi. Waktu sampai bisa berbeda tergantung bank tujuan.',
+    screen: (
+      <>
+        <svg className="ph-check" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" /><path d="M14 25l7 7 13-15" /></svg>
+        <p className="ph-title center">Transfer berhasil</p>
+        <p className="ph-big">Rp100.000</p>
+        <p className="ph-muted center">ke BNI ••7890</p>
+      </>
+    ),
+  },
 ];
 
 export default function Steps() {
-  const root = useRef(null);
-
-  useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger, InertiaPlugin);
-    const mm = gsap.matchMedia(root);
-
-    mm.add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.from('.steps .underline path', {
-        strokeDashoffset: 1, duration: 1.1, stagger: 0.25, ease: 'power3.out',
-        scrollTrigger: { trigger: '.steps h2', start: 'top 75%' },
-      });
-      gsap.utils.toArray('.step-card', root.current).forEach((card, i) => {
-        gsap.from(card, {
-          y: 120, rotate: i % 2 ? -14 : 14, autoAlpha: 0, duration: 1.2, ease: 'elastic.out(1, 0.6)',
-          scrollTrigger: { trigger: card, start: 'top 88%' },
-        });
-      });
-    });
-
-    // Desktop: kartu ikut gerak kursor, lalu terlempar dan memantul kembali saat kursor pergi.
-    mm.add('(min-width: 1024px) and (hover: hover) and (prefers-reduced-motion: no-preference)', () => {
-      const cards = gsap.utils.toArray('.step-card', root.current);
-      const cleanups = cards.map((card) => {
-        let last = null;
-        let vx = 0;
-        let vy = 0;
-        const move = (e) => {
-          const now = performance.now();
-          if (last) {
-            const dt = Math.max(now - last.t, 1) / 1000;
-            vx = (e.clientX - last.x) / dt;
-            vy = (e.clientY - last.y) / dt;
-          }
-          last = { x: e.clientX, y: e.clientY, t: now };
-          const r = card.getBoundingClientRect();
-          gsap.to(card, { x: (e.clientX - r.left - r.width / 2) * 0.08, y: (e.clientY - r.top - r.height / 2) * 0.08, duration: 0.4, overwrite: 'auto' });
-        };
-        const leave = () => {
-          last = null;
-          gsap.to(card, {
-            inertia: {
-              x: { velocity: gsap.utils.clamp(-2500, 2500, vx * 0.6), end: 0 },
-              y: { velocity: gsap.utils.clamp(-2500, 2500, vy * 0.6), end: 0 },
-              rotation: { velocity: gsap.utils.clamp(-400, 400, vx * 0.08), end: 0 },
-              duration: { min: 0.6, max: 1.4 },
-            },
-            overwrite: true,
-            onComplete: () => gsap.to(card, { x: 0, y: 0, rotation: 0, duration: 0.8, ease: 'elastic.out(1, 0.4)' }),
-          });
-          vx = vy = 0;
-        };
-        card.addEventListener('pointermove', move);
-        card.addEventListener('pointerleave', leave);
-        return () => { card.removeEventListener('pointermove', move); card.removeEventListener('pointerleave', leave); };
-      });
-      return () => cleanups.forEach((f) => f());
-    });
-
-    return () => mm.revert();
-  }, []);
-
   return (
-    <section className="steps" id="cara-kerja" ref={root} aria-labelledby="steps-title">
-      <div className="steps-head">
-        <h2 id="steps-title">tiga langkah, <em>langsung kirim.</em></h2>
-        <Doodle name="underline" className="underline draw" />
+    <section className="steps" id="cara-kerja" aria-labelledby="steps-title">
+      <div className="split-head" data-reveal>
+        <div>
+          <p className="pill">Cara kerja</p>
+          <h2 id="steps-title">Tiga langkah sampai uangmu terkirim</h2>
+        </div>
+        <p>Daftar sekali dengan nomor HP dan KTP. Setelah itu, setiap transfer cukup beberapa ketukan.</p>
       </div>
       <ol className="steps-row">
         {STEPS.map((s, i) => (
-          <li key={s.title} className={`step-card tone-${s.tone}`}>
-            <span className="step-num" aria-hidden="true">{i + 1}</span>
-            <Sticker name={s.sticker} className="step-sticker" />
-            <h3><span className="sr-only">Langkah {i + 1}: </span>{s.title}</h3>
+          <li key={s.title} className="step" data-reveal>
+            <div className="phone" aria-hidden="true"><div className="phone-screen">{s.screen}</div></div>
+            <p className="step-n">Langkah {i + 1}</p>
+            <h3>{s.title}</h3>
             <p>{s.text}</p>
           </li>
         ))}

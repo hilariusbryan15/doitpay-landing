@@ -10,7 +10,7 @@ export default function SiteHeader() {
         <a href="/#keamanan">Keamanan</a>
         <a href="/#faq">FAQ</a>
       </nav>
-      <a className="btn btn-small" href={WAITLIST_URL} data-cursor="daftar!">Daftar waitlist</a>
+      <a className="btn btn-small" href={WAITLIST_URL}>Daftar waitlist</a>
     </header>
   );
 }

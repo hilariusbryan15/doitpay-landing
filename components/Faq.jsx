@@ -9,8 +9,11 @@ const FAQ = [
 export default function Faq() {
   return (
     <section className="faq" id="faq" aria-labelledby="faq-title">
-      <h2 id="faq-title">masih ada <em>pertanyaan?</em></h2>
-      <div>
+      <div data-reveal>
+        <p className="pill">FAQ</p>
+        <h2 id="faq-title">Pertanyaan umum</h2>
+      </div>
+      <div className="faq-list" data-reveal>
         {FAQ.map(([q, a]) => (
           <details key={q} name="faq">
             <summary>{q}</summary>

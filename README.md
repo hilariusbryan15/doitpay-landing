@@ -5,12 +5,13 @@
     npm test
     npm run build  # hasil statis di out/
 
-Halaman: beranda, /kebijakan-privasi/, /syarat-ketentuan/, /kontak/. Beranda berisi hero, marquee bank, "Kenapa Doitpay", 3 langkah, simulasi hemat, keamanan, FAQ, dan footer waitlist.
+Halaman: beranda, /kebijakan-privasi/, /syarat-ketentuan/, /kontak/. Beranda berisi hero dengan simulasi transfer, logo bank, "Kenapa Doitpay", 3 langkah, untuk siapa, simulasi hemat, keamanan, FAQ, dan ajakan waitlist.
 
 ## Desain
-- Huruf: Switzer 400–900 dan italic, dari Fontshare (ITF Free Font License, boleh untuk komersial), di `public/fonts/`.
-- Stiker dan doodle digambar khusus untuk Doitpay: `components/Stickers.jsx`.
-- Efek desktop (gelembung kursor, kartu terlempar, coretan saat logo diklik) mati otomatis bila pengunjung memilih reduced motion.
+- Gaya minimalis mengacu pada weav.com dan teak.io: blok biru, grid bergaris, potongan tampilan aplikasi.
+- Hero berisi simulasi transfer (`components/TransferCard.jsx`); tidak ada uang yang dikirim.
+- Huruf: Switzer 400, 500, 700 dari Fontshare (ITF Free Font License), di `public/fonts/`.
+- Versi bold sebelumnya tersimpan di git: `git checkout bold-version`.
 
 ## Wajib dikonfirmasi sebelum rilis
 - Kuota transfer gratis per bulan (`FREE_QUOTA` di `lib/savings.js`, sekarang angka contoh).
